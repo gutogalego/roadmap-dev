@@ -45,7 +45,7 @@ function wrapTitle(title: string, maxChars: number): string[] {
   return lines;
 }
 
-export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphProps) {
+export function AreaGraph({ topics, progress, onTopicClick }: AreaGraphProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(800);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -178,9 +178,21 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
     : null;
   const hoveredColor = CATEGORY_COLORS[hoveredTopic?.category ?? ''] ?? '#06b6d4';
 
-  const edgePath = (e: GraphEdge) => {
-    const midY = ((e?.y1 ?? 0) + (e?.y2 ?? 0)) / 2;
-    return `M ${e?.x1 ?? 0} ${e?.y1 ?? 0} C ${e?.x1 ?? 0} ${midY}, ${e?.x2 ?? 0} ${midY}, ${e?.x2 ?? 0} ${e?.y2 ?? 0}`;
+  // A linha termina na base da seta; a ponta da seta encosta no topo da caixa.
+  // O offset dos pontos de controle tem um minimo pra garantir entrada vertical na seta.
+  const edgePath = (e: GraphEdge, arrowH: number) => {
+    const x1 = e?.x1 ?? 0;
+    const y1 = e?.y1 ?? 0;
+    const x2 = e?.x2 ?? 0;
+    const endY = (e?.y2 ?? 0) - arrowH;
+    const ctrlOffset = Math.max((endY - y1) / 2, 24);
+    return `M ${x1} ${y1} C ${x1} ${y1 + ctrlOffset}, ${x2} ${endY - ctrlOffset}, ${x2} ${endY}`;
+  };
+
+  const arrowPoints = (e: GraphEdge, w: number, h: number) => {
+    const x = e?.x2 ?? 0;
+    const y = e?.y2 ?? 0;
+    return `${x - w / 2},${y - h} ${x + w / 2},${y - h} ${x},${y}`;
   };
 
   const isHighlighted = (e: GraphEdge) =>
@@ -189,29 +201,19 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
   return (
     <div ref={containerRef} className="w-full overflow-x-auto">
       <svg width={containerWidth} height={svgHeight} className="min-w-full">
-        <defs>
-          <marker id={`arrowhead-${areaId}`} markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-            <polygon points="0 0, 8 3, 0 6" fill="hsl(var(--muted-foreground))" opacity="0.5" />
-          </marker>
-          <marker id={`arrowhead-${areaId}-hl`} markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="9" refX="12" refY="4.5" orient="auto">
-            <polygon points="0 0, 12 4.5, 0 9" fill={hoveredColor} />
-          </marker>
-        </defs>
-
         {/* Edges */}
         {(edges ?? []).map((e: GraphEdge, i: number) => {
           if (!e || isHighlighted(e)) return null;
           return (
-            <path
-              key={i}
-              d={edgePath(e)}
-              fill="none"
-              stroke="hsl(var(--border))"
-              strokeWidth="1.5"
-              opacity={hoveredId ? 0.25 : 1}
-              markerEnd={`url(#arrowhead-${areaId})`}
-              style={{ transition: 'opacity 0.15s' }}
-            />
+            <g key={i} opacity={hoveredId ? 0.25 : 1} style={{ transition: 'opacity 0.15s' }}>
+              <path
+                d={edgePath(e, 7)}
+                fill="none"
+                stroke="hsl(var(--border))"
+                strokeWidth="1.5"
+              />
+              <polygon points={arrowPoints(e, 8, 7)} fill="hsl(var(--muted-foreground))" opacity="0.5" />
+            </g>
           );
         })}
 
@@ -219,14 +221,15 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
         {(edges ?? []).map((e: GraphEdge, i: number) => {
           if (!e || !isHighlighted(e)) return null;
           return (
-            <path
-              key={`hl-${i}`}
-              d={edgePath(e)}
-              fill="none"
-              stroke={hoveredColor}
-              strokeWidth="2.5"
-              markerEnd={`url(#arrowhead-${areaId}-hl)`}
-            />
+            <g key={`hl-${i}`}>
+              <path
+                d={edgePath(e, 9)}
+                fill="none"
+                stroke={hoveredColor}
+                strokeWidth="2.5"
+              />
+              <polygon points={arrowPoints(e, 11, 10)} fill={hoveredColor} />
+            </g>
           );
         })}
 
