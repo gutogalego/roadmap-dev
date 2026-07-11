@@ -6,9 +6,18 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "ci": "bun run lint && bun run typecheck && bun run test && bun run build",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push"
   },
   "dependencies": {
+    "drizzle-orm": "0.45.2",
     "framer-motion": "12.38.0",
     "lucide-react": "1.14.0",
     "next": "14.2.35",
@@ -22,9 +31,11 @@
     "@types/react": "18.3.28",
     "@types/react-dom": "18.3.7",
     "autoprefixer": "10.5.0",
+    "drizzle-kit": "0.31.10",
     "eslint": "8.57.1",
     "eslint-config-next": "14.2.35",
     "postcss": "8.5.14",
+    "prettier": "3.8.3",
     "tailwindcss": "3.4.19",
     "tailwindcss-animate": "1.0.7",
     "typescript": "5.9.3"
