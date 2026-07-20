@@ -60,8 +60,7 @@ export function AreaSection({ area, progress, onTopicClick, searchQuery }: AreaS
     >
       {/* Cabeçalho da seção */}
       <div
-        className="flex items-center justify-between p-4 rounded-xl bg-card cursor-pointer hover:bg-accent/30 transition-colors"
-        style={{ boxShadow: 'var(--shadow-md)' }}
+        className="flex items-center justify-between p-4 rounded-xl bg-card border border-border cursor-pointer hover:border-primary/30 hover:bg-accent/20 transition-colors"
         onClick={() => setExpanded(!expanded)}
       >
         <div className="flex items-center gap-3">
@@ -84,11 +83,11 @@ export function AreaSection({ area, progress, onTopicClick, searchQuery }: AreaS
           {/* Anel de progresso */}
           <div className="relative w-10 h-10">
             <svg className="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
-              <circle cx="18" cy="18" r="14" fill="none" stroke="hsl(var(--border))" strokeWidth="3" />
+              <circle cx="18" cy="18" r="14" fill="none" stroke="hsl(var(--border))" strokeWidth="2.5" />
               <circle
                 cx="18" cy="18" r="14" fill="none"
                 stroke={areaColor}
-                strokeWidth="3"
+                strokeWidth="2.5"
                 strokeDasharray={`${safeTopics.length > 0 ? (completedInArea / safeTopics.length) * 88 : 0} 88`}
                 strokeLinecap="round"
               />
@@ -132,7 +131,7 @@ export function AreaSection({ area, progress, onTopicClick, searchQuery }: AreaS
                 onTopicClick={onTopicClick}
               />
             ) : (
-              <div className="rounded-xl bg-card border border-border overflow-hidden" style={{ boxShadow: 'var(--shadow-sm)' }}>
+              <div className="rounded-xl bg-card border border-border overflow-hidden">
                 <AreaGraph
                   topics={filteredTopics}
                   progress={progress}
