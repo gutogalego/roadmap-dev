@@ -64,7 +64,7 @@
     --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
 
-    --card: 240 10% 5.9%;
+    --card: 240 8% 7%;
     --card-foreground: 0 0% 98%;
 
     --popover: 240 10% 5.9%;
@@ -124,6 +124,22 @@
     color: hsl(var(--primary));
   }
 
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  svg g[role="button"]:focus { outline: none; }
+  svg g[role="button"]:focus-visible > rect:first-of-type {
+    stroke: hsl(var(--ring));
+    stroke-width: 2;
+    stroke-opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background-color: transparent; }
   ::-webkit-scrollbar-thumb { background-color: hsl(var(--border)); border-radius: 9999px; }
@@ -142,5 +158,13 @@
 
   .dark .hero-gradient {
     background: radial-gradient(ellipse 70% 55% at 50% -20%, hsl(263 70% 50% / 0.16), transparent);
+  }
+
+  /* Faint dot grid layered under the hero glow */
+  .bg-dots {
+    background-image: radial-gradient(hsl(var(--muted-foreground) / 0.14) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+    -webkit-mask-image: linear-gradient(to bottom, black, transparent 85%);
   }
 }

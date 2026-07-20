@@ -38,6 +38,29 @@ export interface ProgressMap {
   [topicSlug: string]: boolean;
 }
 
+export type TopicStatus = 'completed' | 'available' | 'locked';
+
+export function getTopicStatus(
+  topic: TopicData,
+  progress: ProgressMap,
+  topicsById: Map<string, TopicData>
+): TopicStatus {
+  if (progress?.[topic?.slug ?? '']) return 'completed';
+  const deps = topic?.dependsOn ?? [];
+  const allPrereqsDone = deps.every((d: DependencyData) => {
+    const prereq = topicsById.get(d?.prerequisiteId ?? '');
+    if (!prereq) return true;
+    return progress?.[prereq?.slug ?? ''] === true;
+  });
+  return allPrereqsDone ? 'available' : 'locked';
+}
+
+export const AREA_COLORS: Record<number, string> = {
+  1: '#06b6d4',
+  2: '#8b5cf6',
+  3: '#f59e0b',
+};
+
 export const CATEGORY_COLORS: Record<string, string> = {
   // Area 1 & 2 categories (Portuguese)
   'Fundamentos': '#06b6d4',

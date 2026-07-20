@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { motion, MotionConfig } from 'framer-motion';
 import { Rocket, GraduationCap, Target } from 'lucide-react';
 import { Header } from './header';
 import { AreaSection } from './area-section';
@@ -41,6 +41,7 @@ export function RoadmapApp() {
   }, []);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-background">
       <Header
         onSearch={setSearchQuery}
@@ -140,5 +141,6 @@ export function RoadmapApp() {
         onToggleComplete={handleToggleComplete}
       />
     </div>
+    </MotionConfig>
   );
 }

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown, ChevronUp, Layers, BookOpen, GitBranch, Cpu } from 'lucide-react';
-import { AreaData, TopicData, ProgressMap } from '@/lib/types';
+import { AreaData, TopicData, ProgressMap, AREA_COLORS } from '@/lib/types';
 import { AreaGraph } from './area-graph';
 import { TopicCard } from './topic-card';
 import { SpecializationTrees } from './specialization-trees';
@@ -12,12 +12,6 @@ const AREA_ICONS: Record<number, any> = {
   1: BookOpen,
   2: Cpu,
   3: GitBranch,
-};
-
-const AREA_COLORS: Record<number, string> = {
-  1: '#06b6d4',
-  2: '#8b5cf6',
-  3: '#f59e0b',
 };
 
 interface AreaSectionProps {
