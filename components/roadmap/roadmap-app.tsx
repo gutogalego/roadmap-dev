@@ -24,6 +24,7 @@ export function RoadmapApp() {
 
   const totalTopics = (areas ?? []).reduce((sum: number, a: AreaData) => sum + (a?.topics?.length ?? 0), 0);
   const completedCount = Object.values(progress ?? {}).filter(Boolean).length;
+  const pct = totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
 
   const handleTopicClick = useCallback((topic: TopicData) => {
     setSelectedTopic(topic);
@@ -59,31 +60,31 @@ export function RoadmapApp() {
             transition={{ duration: 0.5 }}
             className="text-center max-w-2xl mx-auto"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
-              <Rocket className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-medium mb-4">
+              <Rocket className="w-3 h-3" />
               Trilha de Aprendizado Interativa
             </div>
-            <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight mb-3">
+            <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tighter mb-3">
               Engenharia de Software <span className="text-primary">Roadmap</span>
             </h1>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-sm text-muted-foreground/90 leading-relaxed">
               Um caminho completo dos fundamentos à especialização.
               Acompanhe seu progresso com grafos de dependência e recursos selecionados.
             </p>
 
             {/* Estatísticas */}
-            <div className="flex items-center justify-center gap-6 mt-6">
-              <div className="flex items-center gap-2">
-                <GraduationCap className="w-4 h-4 text-primary" />
-                <span className="text-sm font-medium">{totalTopics} Tópicos</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Target className="w-4 h-4 text-green-500" />
-                <span className="text-sm font-medium">{completedCount} Concluídos</span>
-              </div>
-              <div className="text-sm font-mono text-muted-foreground">
-                {totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0}% completo
-              </div>
+            <div className="flex items-center justify-center gap-2.5 mt-6 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                <GraduationCap className="w-3.5 h-3.5 text-primary" />
+                {totalTopics} tópicos
+              </span>
+              <span aria-hidden="true" className="text-border">•</span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                <Target className="w-3.5 h-3.5 text-green-500" />
+                {completedCount} concluídos
+              </span>
+              <span aria-hidden="true" className="text-border">•</span>
+              <span className="font-mono">{pct}% completo</span>
             </div>
           </motion.div>
         </div>
