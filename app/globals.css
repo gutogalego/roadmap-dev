@@ -137,16 +137,10 @@
 
   /* Hero background */
   .hero-gradient {
-    background:
-      radial-gradient(ellipse 60% 50% at 50% -10%, hsl(192 91% 36% / 0.12), transparent),
-      radial-gradient(ellipse 40% 40% at 80% 0%, hsl(170 80% 40% / 0.08), transparent),
-      radial-gradient(ellipse 40% 30% at 20% 10%, hsl(210 80% 50% / 0.06), transparent);
+    background: radial-gradient(ellipse 70% 55% at 50% -20%, hsl(192 91% 36% / 0.10), transparent);
   }
 
   .dark .hero-gradient {
-    background:
-      radial-gradient(ellipse 60% 50% at 50% -10%, hsl(192 91% 36% / 0.2), transparent),
-      radial-gradient(ellipse 40% 40% at 80% 0%, hsl(170 80% 40% / 0.12), transparent),
-      radial-gradient(ellipse 40% 30% at 20% 10%, hsl(210 80% 50% / 0.08), transparent);
+    background: radial-gradient(ellipse 70% 55% at 50% -20%, hsl(263 70% 50% / 0.16), transparent);
   }
 }
