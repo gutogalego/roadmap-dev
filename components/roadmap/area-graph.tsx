@@ -86,10 +86,10 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
       }
     });
 
-    const nodeWidth = 190;
-    const nodeHeight = 50;
-    const xGap = 28;
-    const ySpacing = 96;
+    const nodeWidth = 220;
+    const nodeHeight = 56;
+    const xGap = 24;
+    const ySpacing = 104;
     const paddingTop = 30;
     const paddingBottom = 30;
 
@@ -144,7 +144,7 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
               key={i}
               d={`M ${e?.x1 ?? 0} ${e?.y1 ?? 0} C ${e?.x1 ?? 0} ${midY}, ${e?.x2 ?? 0} ${midY}, ${e?.x2 ?? 0} ${e?.y2 ?? 0}`}
               fill="none"
-              stroke="hsl(var(--border))"
+              stroke="hsl(var(--muted-foreground) / 0.35)"
               strokeWidth="1.5"
               markerEnd={`url(#arrowhead-${areaId})`}
             />
@@ -157,8 +157,8 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
           if (!t) return null;
           const catColor = CATEGORY_COLORS[t?.category ?? ''] ?? '#06b6d4';
           const isCompleted = progress?.[t?.slug ?? ''] ?? false;
-          const nodeW = 190;
-          const nodeH = 50;
+          const nodeW = 220;
+          const nodeH = 56;
 
           return (
             <g
@@ -207,11 +207,11 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
                 textAnchor="middle"
                 dominantBaseline="middle"
                 fill={isCompleted ? 'hsl(142 71% 45%)' : catColor}
-                fontSize="12"
+                fontSize="13"
                 fontWeight="600"
                 className="pointer-events-none"
               >
-                {(t?.title ?? '').length > 24 ? (t?.title ?? '').substring(0, 24) + '...' : (t?.title ?? '')}
+                {(t?.title ?? '').length > 27 ? (t?.title ?? '').substring(0, 27) + '...' : (t?.title ?? '')}
               </text>
             </g>
           );
