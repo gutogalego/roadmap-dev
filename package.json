@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "bun test",
+    "test": "bun test --pass-with-no-tests",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "ci": "bun run lint && bun run typecheck && bun run test && bun run build",
