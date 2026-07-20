@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronUp, Layers, BookOpen, GitBranch, Cpu } from 'lucide-react';
 import { AreaData, TopicData, ProgressMap, AREA_COLORS } from '@/lib/types';
 import { AreaGraph } from './area-graph';
@@ -50,13 +50,21 @@ export function AreaSection({ area, progress, onTopicClick, searchQuery }: AreaS
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="mb-6"
+      id={`area-${area?.id ?? ''}`}
+      className="mb-6 scroll-mt-24"
     >
       {/* Cabeçalho da seção */}
-      <div
-        className="flex items-center justify-between p-4 rounded-xl bg-card border border-border cursor-pointer hover:border-primary/30 hover:bg-accent/20 transition-colors"
+      <button
+        type="button"
+        aria-expanded={expanded}
+        className="relative overflow-hidden w-full text-left flex items-center justify-between p-4 rounded-xl bg-card border border-border cursor-pointer hover:border-primary/30 hover:bg-accent/20 transition-colors"
         onClick={() => setExpanded(!expanded)}
       >
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-[3px]"
+          style={{ background: `linear-gradient(90deg, ${areaColor}, transparent 70%)` }}
+        />
         <div className="flex items-center gap-3">
           <div
             className="w-10 h-10 rounded-lg flex items-center justify-center"
@@ -92,29 +100,43 @@ export function AreaSection({ area, progress, onTopicClick, searchQuery }: AreaS
           </div>
           {expanded ? <ChevronUp className="w-5 h-5 text-muted-foreground" /> : <ChevronDown className="w-5 h-5 text-muted-foreground" />}
         </div>
-      </div>
+      </button>
 
       {/* Conteúdo */}
+      <AnimatePresence initial={false}>
       {expanded && (
         <motion.div
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
-          className="mt-3 space-y-3"
+          exit={{ opacity: 0, height: 0 }}
+          className="mt-3 space-y-3 overflow-hidden"
         >
           {/* Alternador de visualização */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setViewMode('graph')}
-              className={`px-3 py-1.5 text-xs rounded-lg transition-colors ${viewMode === 'graph' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
-            >
-              Visão em Grafo
-            </button>
-            <button
-              onClick={() => setViewMode('list')}
-              className={`px-3 py-1.5 text-xs rounded-lg transition-colors ${viewMode === 'list' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
-            >
-              Visão em Lista
-            </button>
+          <div
+            role="tablist"
+            aria-label="Modo de visualização"
+            className="inline-flex items-center gap-1 rounded-lg bg-muted p-1"
+          >
+            {(['graph', 'list'] as const).map((mode) => (
+              <button
+                key={mode}
+                role="tab"
+                aria-selected={viewMode === mode}
+                onClick={() => setViewMode(mode)}
+                className={`relative px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                  viewMode === mode ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {viewMode === mode && (
+                  <motion.span
+                    layoutId={`view-pill-${area?.id ?? ''}`}
+                    className="absolute inset-0 rounded-md bg-background border border-border"
+                    transition={{ type: 'spring', duration: 0.4, bounce: 0.2 }}
+                  />
+                )}
+                <span className="relative">{mode === 'graph' ? 'Visão em Grafo' : 'Visão em Lista'}</span>
+              </button>
+            ))}
           </div>
 
           {viewMode === 'graph' ? (
@@ -170,6 +192,7 @@ export function AreaSection({ area, progress, onTopicClick, searchQuery }: AreaS
           )}
         </motion.div>
       )}
+      </AnimatePresence>
     </motion.section>
   );
 }
