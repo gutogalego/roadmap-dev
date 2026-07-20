@@ -18,14 +18,13 @@ export function TopicCard({ topic, isCompleted, onClick }: TopicCardProps) {
       data-topic-trigger="true"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -2 }}
+      whileHover={{ y: -1 }}
       onClick={onClick}
       className={`p-4 rounded-lg cursor-pointer transition-all border ${
         isCompleted
           ? 'border-green-500/30 bg-green-500/5'
-          : 'border-border bg-card hover:border-primary/30'
+          : 'border-border bg-card hover:border-primary/30 hover:bg-accent/20'
       }`}
-      style={{ boxShadow: 'var(--shadow-sm)' }}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
