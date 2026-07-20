@@ -41,10 +41,16 @@ export function TopicCard({ topic, isCompleted, onClick }: TopicCardProps) {
               {topic?.category ?? ''}
             </span>
           </div>
-          <h4 className="text-sm font-semibold truncate">{topic?.title ?? ''}</h4>
+          <h4 className="text-[15px] font-semibold truncate">{topic?.title ?? ''}</h4>
           <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{topic?.description ?? ''}</p>
-          <div className="flex items-center gap-1 mt-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1.5 mt-2 text-xs text-muted-foreground">
             <span>{topic?.resources?.length ?? 0} recursos</span>
+            {(topic?.dependsOn?.length ?? 0) > 0 && (
+              <>
+                <span aria-hidden="true">•</span>
+                <span>{topic?.dependsOn?.length} pré-requisito{(topic?.dependsOn?.length ?? 0) > 1 ? 's' : ''}</span>
+              </>
+            )}
           </div>
         </div>
         <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 mt-1" />

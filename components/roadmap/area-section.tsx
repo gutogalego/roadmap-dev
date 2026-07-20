@@ -56,7 +56,7 @@ export function AreaSection({ area, progress, onTopicClick, searchQuery }: AreaS
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="mb-8"
+      className="mb-6"
     >
       {/* Cabeçalho da seção */}
       <div
@@ -105,7 +105,7 @@ export function AreaSection({ area, progress, onTopicClick, searchQuery }: AreaS
         <motion.div
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
-          className="mt-4 space-y-4"
+          className="mt-3 space-y-3"
         >
           {/* Alternador de visualização */}
           <div className="flex items-center gap-2">

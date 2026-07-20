@@ -52,7 +52,7 @@ export function RoadmapApp() {
       />
 
       {/* Hero */}
-      <section className="hero-gradient py-12 md:py-16">
+      <section className="hero-gradient py-8 md:py-12">
         <div className="max-w-[1200px] mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -92,7 +92,7 @@ export function RoadmapApp() {
 
       {/* Áreas */}
       <main
-        className={`px-4 py-8 transition-all duration-300 ${
+        className={`px-4 py-6 transition-all duration-300 ${
           isSidebarOpen
             ? 'mx-0 max-w-none xl:mr-[472px] xl:ml-6'
             : 'mx-auto max-w-[1200px]'

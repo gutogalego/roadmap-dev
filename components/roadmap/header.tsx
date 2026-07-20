@@ -104,7 +104,7 @@ export function Header({ onSearch, searchQuery, completedCount, totalCount, area
                 transition={{ duration: 0.5 }}
               />
             </div>
-            <span className="text-xs text-muted-foreground font-mono">{completedCount}/{totalCount}</span>
+            <span className="text-xs text-muted-foreground font-mono">{completedCount}/{totalCount} · {pct}%</span>
           </div>
 
           <button
@@ -148,7 +148,7 @@ export function Header({ onSearch, searchQuery, completedCount, totalCount, area
                 <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
                   <div className="h-full bg-primary rounded-full" style={{ width: `${pct}%` }} />
                 </div>
-                <span className="text-xs text-muted-foreground font-mono">{completedCount}/{totalCount}</span>
+                <span className="text-xs text-muted-foreground font-mono">{completedCount}/{totalCount} · {pct}%</span>
               </div>
               <button onClick={handleExport} className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-muted rounded-lg">
                 <Download className="w-3.5 h-3.5" /> Exportar
