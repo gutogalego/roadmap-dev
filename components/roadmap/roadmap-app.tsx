@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, MotionConfig } from 'framer-motion';
 import { Rocket, GraduationCap, Target } from 'lucide-react';
 import { Header } from './header';
@@ -25,6 +25,12 @@ export function RoadmapApp() {
   const totalTopics = (areas ?? []).reduce((sum: number, a: AreaData) => sum + (a?.topics?.length ?? 0), 0);
   const completedCount = Object.values(progress ?? {}).filter(Boolean).length;
   const pct = totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
+
+  const topicsById = useMemo(() => {
+    const m = new Map<string, TopicData>();
+    (areas ?? []).forEach((a: AreaData) => (a?.topics ?? []).forEach((t: TopicData) => m.set(t?.id ?? '', t)));
+    return m;
+  }, [areas]);
 
   const areaStats = (areas ?? []).map((a: AreaData) => {
     const topics = a?.topics ?? [];
@@ -196,6 +202,9 @@ export function RoadmapApp() {
         onClose={() => setIsModalOpen(false)}
         isCompleted={progress?.[selectedTopic?.slug ?? ''] ?? false}
         onToggleComplete={handleToggleComplete}
+        topicsById={topicsById}
+        progress={progress}
+        onOpenTopic={handleTopicClick}
       />
     </div>
     </MotionConfig>

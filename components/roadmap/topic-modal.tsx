@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { X, ExternalLink, CheckCircle2, Circle, BookOpen, Trophy, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { TopicData, CATEGORY_COLORS } from '@/lib/types';
+import { TopicData, ProgressMap, CATEGORY_COLORS } from '@/lib/types';
 
 interface TopicModalProps {
   topic: TopicData | null;
@@ -12,6 +12,9 @@ interface TopicModalProps {
   onClose: () => void;
   isCompleted: boolean;
   onToggleComplete: (slug: string, completed: boolean) => void;
+  topicsById: Map<string, TopicData>;
+  progress: ProgressMap;
+  onOpenTopic: (topic: TopicData) => void;
 }
 
 function useIsDesktop() {
@@ -28,12 +31,15 @@ function useIsDesktop() {
   return isDesktop;
 }
 
-export function TopicModal({ topic, isOpen, onClose, isCompleted, onToggleComplete }: TopicModalProps) {
+export function TopicModal({ topic, isOpen, onClose, isCompleted, onToggleComplete, topicsById, progress, onOpenTopic }: TopicModalProps) {
   const isDesktop = useIsDesktop();
 
   if (!topic) return null;
 
   const catColor = CATEGORY_COLORS[topic?.category ?? ''] ?? '#06b6d4';
+  const prereqTopics = (topic?.dependsOn ?? [])
+    .map((d) => topicsById?.get(d?.prerequisiteId ?? ''))
+    .filter((t): t is TopicData => Boolean(t));
 
   const panelMotion = isDesktop
     ? {
@@ -116,13 +122,37 @@ export function TopicModal({ topic, isOpen, onClose, isCompleted, onToggleComple
                   </Dialog.Description>
 
                   {/* Pré-requisitos */}
-                  {(topic?.prerequisites ?? '').length > 0 && (
+                  {((topic?.prerequisites ?? '').length > 0 || prereqTopics.length > 0) && (
                     <div className="bg-muted/40 rounded-lg p-4">
                       <div className="flex items-center gap-2 mb-2">
                         <ArrowRight className="w-4 h-4 text-primary" />
                         <h3 className="text-sm font-semibold">Pré-requisitos</h3>
                       </div>
-                      <p className="text-sm text-muted-foreground">{topic?.prerequisites ?? ''}</p>
+                      {(topic?.prerequisites ?? '').length > 0 && (
+                        <p className="text-sm text-muted-foreground">{topic?.prerequisites ?? ''}</p>
+                      )}
+                      {prereqTopics.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mt-2.5">
+                          {prereqTopics.map((p) => {
+                            const done = progress?.[p?.slug ?? ''] === true;
+                            return (
+                              <button
+                                key={p?.id ?? ''}
+                                type="button"
+                                onClick={() => onOpenTopic?.(p)}
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium transition-colors ${
+                                  done
+                                    ? 'border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400 hover:bg-green-500/20'
+                                    : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent/30'
+                                }`}
+                              >
+                                {done ? <CheckCircle2 className="w-3 h-3" /> : <Circle className="w-3 h-3 text-muted-foreground" />}
+                                {p?.title ?? ''}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   )}
 
