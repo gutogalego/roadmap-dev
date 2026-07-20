@@ -131,7 +131,7 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
       <svg width={containerWidth} height={svgHeight} className="min-w-full">
         <defs>
           <marker id={`arrowhead-${areaId}`} markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-            <polygon points="0 0, 8 3, 0 6" fill="hsl(var(--muted-foreground))" opacity="0.5" />
+            <polygon points="0 0, 8 3, 0 6" fill="hsl(var(--muted-foreground))" opacity="0.4" />
           </marker>
         </defs>
 
@@ -174,17 +174,18 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
                 width={nodeW}
                 height={nodeH}
                 rx={10}
-                fill={isCompleted ? 'hsl(142 76% 36% / 0.12)' : 'hsl(var(--card))'}
-                stroke={isCompleted ? 'hsl(142 76% 36% / 0.5)' : 'hsl(var(--border))'}
-                strokeWidth={isCompleted ? 2 : 1}
-                className="hover:stroke-[hsl(var(--primary))] transition-colors"
+                fill={isCompleted ? 'hsl(142 71% 45% / 0.10)' : 'hsl(var(--card))'}
+                stroke={isCompleted ? 'hsl(142 71% 45% / 0.45)' : 'hsl(var(--border))'}
+                strokeWidth={isCompleted ? 1.5 : 1}
+                strokeOpacity={isCompleted ? 1 : 0.8}
+                className="hover:stroke-[hsl(var(--primary))] hover:stroke-opacity-100 transition-colors"
               />
               {isCompleted && (
                 <circle
                   cx={(node?.x ?? 0) + 16}
                   cy={(node?.y ?? 0) + nodeH / 2}
                   r={6}
-                  fill="hsl(142 76% 36%)"
+                  fill="hsl(142 71% 45%)"
                 />
               )}
               {isCompleted && (
@@ -205,7 +206,7 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
                 y={(node?.y ?? 0) + nodeH / 2}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fill={isCompleted ? 'hsl(142 76% 36%)' : catColor}
+                fill={isCompleted ? 'hsl(142 71% 45%)' : catColor}
                 fontSize="12"
                 fontWeight="600"
                 className="pointer-events-none"
