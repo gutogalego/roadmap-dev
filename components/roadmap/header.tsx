@@ -78,8 +78,18 @@ export function Header({ onSearch, searchQuery, completedCount, totalCount, area
             placeholder="Buscar tópicos..."
             value={searchQuery}
             onChange={(e: any) => onSearch?.(e?.target?.value ?? '')}
-            className="w-full pl-9 pr-4 py-2 text-sm bg-muted/50 rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+            className="w-full pl-9 pr-8 py-2 text-sm bg-muted/50 rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => onSearch?.('')}
+              aria-label="Limpar busca"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         {/* Ações desktop */}
