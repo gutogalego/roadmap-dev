@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Full UI revamp (elevated single page): status-driven topic states
+  (concluído/disponível/bloqueado) across graph nodes and cards, category
+  accent bars instead of colored node text, hover/focus prerequisite edge
+  tracing with a status legend, hero with gradient title + segmented
+  per-area progress bar + quick-nav chips, semantic accordion headers and
+  segmented view toggles, and clickable prerequisite chips in the topic
+  panel.
+- Accessibility: cards, accordion headers, and graph nodes are now real
+  focusable buttons with visible focus rings; animations respect
+  `prefers-reduced-motion`.
+
 - Fixed missing `package.json` scripts (`typecheck`, `test`, `format`,
   `format:check`, `ci`, `db:*`) so CI runs as documented.
 - Restyled the roadmap UI toward a flatter, minimal look (hairline borders
