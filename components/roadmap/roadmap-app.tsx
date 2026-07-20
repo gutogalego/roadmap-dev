@@ -6,7 +6,7 @@ import { Rocket, GraduationCap, Target } from 'lucide-react';
 import { Header } from './header';
 import { AreaSection } from './area-section';
 import { TopicModal } from './topic-modal';
-import { AreaData, TopicData, ProgressMap } from '@/lib/types';
+import { AreaData, TopicData, ProgressMap, AREA_COLORS } from '@/lib/types';
 import { loadBrowserProgress, saveBrowserProgress } from '@/lib/browser-progress';
 import roadmapAreas from '@/data/roadmap.json';
 
@@ -25,6 +25,18 @@ export function RoadmapApp() {
   const totalTopics = (areas ?? []).reduce((sum: number, a: AreaData) => sum + (a?.topics?.length ?? 0), 0);
   const completedCount = Object.values(progress ?? {}).filter(Boolean).length;
   const pct = totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
+
+  const areaStats = (areas ?? []).map((a: AreaData) => {
+    const topics = a?.topics ?? [];
+    const done = topics.filter((t: TopicData) => progress?.[t?.slug ?? '']).length;
+    return {
+      id: a?.id ?? 0,
+      title: a?.title ?? '',
+      total: topics.length,
+      done,
+      color: AREA_COLORS[a?.id ?? 1] ?? '#06b6d4',
+    };
+  });
 
   const handleTopicClick = useCallback((topic: TopicData) => {
     setSelectedTopic(topic);
@@ -53,8 +65,9 @@ export function RoadmapApp() {
       />
 
       {/* Hero */}
-      <section className="hero-gradient py-8 md:py-12">
-        <div className="max-w-[1200px] mx-auto px-4">
+      <section className="relative hero-gradient py-8 md:py-12">
+        <div aria-hidden="true" className="absolute inset-0 bg-dots pointer-events-none" />
+        <div className="relative max-w-[1200px] mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -65,8 +78,11 @@ export function RoadmapApp() {
               <Rocket className="w-3 h-3" />
               Trilha de Aprendizado Interativa
             </div>
-            <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tighter mb-3">
-              Engenharia de Software <span className="text-primary">Roadmap</span>
+            <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tighter mb-3">
+              Engenharia de Software{' '}
+              <span className="bg-gradient-to-r from-cyan-500 to-violet-500 dark:from-cyan-400 dark:to-violet-400 bg-clip-text text-transparent">
+                Roadmap
+              </span>
             </h1>
             <p className="text-sm text-muted-foreground/90 leading-relaxed">
               Um caminho completo dos fundamentos à especialização.
@@ -86,6 +102,47 @@ export function RoadmapApp() {
               </span>
               <span aria-hidden="true" className="text-border">•</span>
               <span className="font-mono">{pct}% completo</span>
+            </div>
+
+            {/* Barra de progresso por área */}
+            <div className="mt-5 max-w-md mx-auto">
+              <div className="flex h-2 gap-1">
+                {areaStats.map((s) => (
+                  <div
+                    key={s.id}
+                    className="h-full rounded-full bg-muted overflow-hidden"
+                    style={{ flex: s.total }}
+                    title={`Área ${s.id}: ${s.done}/${s.total}`}
+                  >
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${s.total > 0 ? (s.done / s.total) * 100 : 0}%`,
+                        backgroundColor: s.color,
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Navegação rápida */}
+            <div className="flex flex-wrap items-center justify-center gap-2 mt-5">
+              {areaStats.map((s) => (
+                <a
+                  key={s.id}
+                  href={`#area-${s.id}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card/60 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ backgroundColor: s.color }}
+                  />
+                  {s.title}
+                  <span className="font-mono text-[10px]">{s.done}/{s.total}</span>
+                </a>
+              ))}
             </div>
           </motion.div>
         </div>
