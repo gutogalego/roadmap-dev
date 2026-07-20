@@ -49,7 +49,7 @@ export function SpecializationTrees({ topics, progress, onTopicClick }: Speciali
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-2 overflow-x-auto rounded-xl border border-border bg-card p-2">
+      <div role="tablist" aria-label="Trilhas de especialização" className="flex gap-2 overflow-x-auto rounded-xl border border-border bg-card p-2">
         {groups.map(([groupCategory, groupTopics]) => {
           const isActive = groupCategory === activeCategory;
           const color = CATEGORY_COLORS[groupCategory] ?? '#06b6d4';
@@ -60,24 +60,29 @@ export function SpecializationTrees({ topics, progress, onTopicClick }: Speciali
             <motion.button
               key={groupCategory}
               type="button"
-              layout
+              role="tab"
+              aria-selected={isActive}
               onClick={() => setActiveCategory(groupCategory)}
               whileTap={{ scale: 0.98 }}
-              className={`flex min-w-[210px] items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors ${
-                isActive ? 'bg-background' : 'border-transparent bg-transparent hover:bg-muted/45'
+              className={`relative flex min-w-[210px] items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors ${
+                isActive ? '' : 'hover:bg-muted/45'
               }`}
-              style={{
-                borderColor: isActive ? `${color}80` : 'transparent',
-                boxShadow: isActive ? `0 4px 14px ${color}14` : 'none',
-              }}
             >
+              {isActive && (
+                <motion.span
+                  layoutId="spec-tab-indicator"
+                  className="absolute inset-0 rounded-lg border bg-background"
+                  style={{ borderColor: `${color}80` }}
+                  transition={{ type: 'spring', duration: 0.4, bounce: 0.2 }}
+                />
+              )}
               <span
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
+                className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
                 style={{ backgroundColor: `${color}18`, color }}
               >
                 <Icon className="h-4 w-4" />
               </span>
-              <span className="min-w-0 flex-1">
+              <span className="relative min-w-0 flex-1">
                 <span className="block truncate text-xs font-semibold">{groupCategory}</span>
                 <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground">
                   {completed}/{groupTopics.length}

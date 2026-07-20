@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronUp, Layers, BookOpen, GitBranch, Cpu } from 'lucide-react';
-import { AreaData, TopicData, ProgressMap, AREA_COLORS } from '@/lib/types';
+import { AreaData, TopicData, ProgressMap, AREA_COLORS, getTopicStatus } from '@/lib/types';
 import { AreaGraph } from './area-graph';
 import { TopicCard } from './topic-card';
 import { SpecializationTrees } from './specialization-trees';
@@ -26,6 +26,12 @@ export function AreaSection({ area, progress, onTopicClick, searchQuery }: AreaS
   const [viewMode, setViewMode] = useState<'graph' | 'list'>('graph');
 
   const safeTopics = area?.topics ?? [];
+  const topicsById = useMemo(() => {
+    const m = new Map<string, TopicData>();
+    safeTopics.forEach((t: TopicData) => m.set(t?.id ?? '', t));
+    return m;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [area?.topics]);
   const filteredTopics = searchQuery
     ? safeTopics.filter((t: TopicData) =>
         (t?.title ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -169,7 +175,7 @@ export function AreaSection({ area, progress, onTopicClick, searchQuery }: AreaS
                           <TopicCard
                             key={t?.id ?? ''}
                             topic={t}
-                            isCompleted={progress?.[t?.slug ?? ''] ?? false}
+                            status={getTopicStatus(t, progress, topicsById)}
                             onClick={() => onTopicClick(t)}
                           />
                         ))}
@@ -182,7 +188,7 @@ export function AreaSection({ area, progress, onTopicClick, searchQuery }: AreaS
                     <TopicCard
                       key={t?.id ?? ''}
                       topic={t}
-                      isCompleted={progress?.[t?.slug ?? ''] ?? false}
+                      status={getTopicStatus(t, progress, topicsById)}
                       onClick={() => onTopicClick(t)}
                     />
                   ))}
