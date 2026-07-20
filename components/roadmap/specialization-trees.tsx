@@ -68,7 +68,7 @@ export function SpecializationTrees({ topics, progress, onTopicClick }: Speciali
               }`}
               style={{
                 borderColor: isActive ? `${color}80` : 'transparent',
-                boxShadow: isActive ? `0 8px 26px ${color}18` : 'none',
+                boxShadow: isActive ? `0 4px 14px ${color}14` : 'none',
               }}
             >
               <span
@@ -96,7 +96,7 @@ export function SpecializationTrees({ topics, progress, onTopicClick }: Speciali
         className="overflow-hidden rounded-xl border bg-card"
         style={{
           borderColor: `${activeColor}55`,
-          boxShadow: `0 18px 50px ${activeColor}12`,
+          boxShadow: `0 8px 24px ${activeColor}0a`,
         }}
       >
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
