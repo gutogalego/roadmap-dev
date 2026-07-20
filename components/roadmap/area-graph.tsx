@@ -1,8 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useEffect, useState } from 'react';
-import { TopicData, CATEGORY_COLORS, ProgressMap } from '@/lib/types';
-import { CheckCircle2 } from 'lucide-react';
+import { TopicData, CATEGORY_COLORS, ProgressMap, getTopicStatus } from '@/lib/types';
 
 interface AreaGraphProps {
   topics: TopicData[];
@@ -21,6 +20,13 @@ interface NodePosition {
 export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(800);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  const topicsById = useMemo(() => {
+    const m = new Map<string, TopicData>();
+    (topics ?? []).forEach((t: TopicData) => m.set(t?.id ?? '', t));
+    return m;
+  }, [topics]);
 
   useEffect(() => {
     const el = containerRef?.current;
@@ -114,6 +120,8 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
       const to = posMap.get(e?.target ?? '');
       if (!from || !to) return null;
       return {
+        source: e?.source ?? '',
+        target: e?.target ?? '',
         x1: from.x,
         y1: from.y + nodeHeight / 2,
         x2: to.x,
@@ -127,7 +135,20 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
   }, [topics, containerWidth]);
 
   return (
-    <div ref={containerRef} className="w-full overflow-x-auto">
+    <div className="w-full">
+      {/* Legenda */}
+      <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 px-4 pt-3 text-[11px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className="w-2 h-2 rounded-full bg-green-500" /> Concluído
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className="w-2 h-2 rounded-full border-[1.5px] border-primary" /> Disponível
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className="w-2 h-2 rounded-full border border-muted-foreground/50" /> Bloqueado
+        </span>
+      </div>
+      <div ref={containerRef} className="w-full overflow-x-auto">
       <svg width={containerWidth} height={svgHeight} className="min-w-full">
         <defs>
           <marker id={`arrowhead-${areaId}`} markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
@@ -139,14 +160,17 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
         {(edges ?? []).map((e: any, i: number) => {
           if (!e) return null;
           const midY = ((e?.y1 ?? 0) + (e?.y2 ?? 0)) / 2;
+          const isHighlighted = hoveredId !== null && e?.target === hoveredId;
           return (
             <path
               key={i}
               d={`M ${e?.x1 ?? 0} ${e?.y1 ?? 0} C ${e?.x1 ?? 0} ${midY}, ${e?.x2 ?? 0} ${midY}, ${e?.x2 ?? 0} ${e?.y2 ?? 0}`}
               fill="none"
-              stroke="hsl(var(--muted-foreground) / 0.35)"
-              strokeWidth="1.5"
+              stroke={isHighlighted ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground) / 0.35)'}
+              strokeWidth={isHighlighted ? 2 : 1.5}
+              opacity={hoveredId !== null && !isHighlighted ? 0.5 : 1}
               markerEnd={`url(#arrowhead-${areaId})`}
+              className="transition-all"
             />
           );
         })}
@@ -156,67 +180,97 @@ export function AreaGraph({ topics, progress, onTopicClick, areaId }: AreaGraphP
           const t = node?.topic;
           if (!t) return null;
           const catColor = CATEGORY_COLORS[t?.category ?? ''] ?? '#06b6d4';
-          const isCompleted = progress?.[t?.slug ?? ''] ?? false;
+          const status = getTopicStatus(t, progress, topicsById);
+          const isCompleted = status === 'completed';
+          const isAvailable = status === 'available';
           const nodeW = 220;
           const nodeH = 56;
+          const nx = node?.x ?? 0;
+          const ny = node?.y ?? 0;
+          const statusLabel = isCompleted ? 'concluído' : isAvailable ? 'disponível' : 'bloqueado';
 
           return (
             <g
               key={node?.id ?? ''}
               data-topic-trigger="true"
+              role="button"
+              tabIndex={0}
+              aria-label={`${t?.title ?? ''} — ${statusLabel}`}
               onClick={() => onTopicClick?.(t)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onTopicClick?.(t);
+                }
+              }}
+              onMouseEnter={() => setHoveredId(node?.id ?? null)}
+              onMouseLeave={() => setHoveredId(null)}
+              onFocus={() => setHoveredId(node?.id ?? null)}
+              onBlur={() => setHoveredId(null)}
               className="cursor-pointer"
-              style={{ transition: 'transform 0.15s' }}
             >
               <rect
-                x={node?.x ?? 0}
-                y={node?.y ?? 0}
+                x={nx}
+                y={ny}
                 width={nodeW}
                 height={nodeH}
                 rx={10}
                 fill={isCompleted ? 'hsl(142 71% 45% / 0.10)' : 'hsl(var(--card))'}
-                stroke={isCompleted ? 'hsl(142 71% 45% / 0.45)' : 'hsl(var(--border))'}
-                strokeWidth={isCompleted ? 1.5 : 1}
-                strokeOpacity={isCompleted ? 1 : 0.8}
+                stroke={
+                  isCompleted
+                    ? 'hsl(142 71% 45% / 0.45)'
+                    : isAvailable
+                      ? 'hsl(var(--primary) / 0.7)'
+                      : 'hsl(var(--border))'
+                }
+                strokeWidth={isCompleted || isAvailable ? 1.5 : 1}
+                strokeOpacity={isCompleted || isAvailable ? 1 : 0.8}
                 className="hover:stroke-[hsl(var(--primary))] hover:stroke-opacity-100 transition-colors"
               />
+              {/* Barra de categoria */}
+              <rect
+                x={nx + 6}
+                y={ny + 8}
+                width={4}
+                height={nodeH - 16}
+                rx={2}
+                fill={catColor}
+                opacity={status === 'locked' ? 0.5 : 1}
+              />
               {isCompleted && (
-                <circle
-                  cx={(node?.x ?? 0) + 16}
-                  cy={(node?.y ?? 0) + nodeH / 2}
-                  r={6}
-                  fill="hsl(142 71% 45%)"
-                />
-              )}
-              {isCompleted && (
-                <text
-                  x={(node?.x ?? 0) + 16}
-                  y={(node?.y ?? 0) + nodeH / 2 + 1}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fill="white"
-                  fontSize="8"
-                  fontWeight="bold"
-                >
-                  ✓
-                </text>
+                <>
+                  <circle cx={nx + 24} cy={ny + nodeH / 2} r={7} fill="hsl(142 71% 45%)" />
+                  <text
+                    x={nx + 24}
+                    y={ny + nodeH / 2 + 1}
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    fill="white"
+                    fontSize="9"
+                    fontWeight="bold"
+                  >
+                    ✓
+                  </text>
+                </>
               )}
               <text
-                x={(node?.x ?? 0) + nodeW / 2 + (isCompleted ? 8 : 0)}
-                y={(node?.y ?? 0) + nodeH / 2}
-                textAnchor="middle"
+                x={nx + (isCompleted ? 38 : 20)}
+                y={ny + nodeH / 2}
+                textAnchor="start"
                 dominantBaseline="middle"
-                fill={isCompleted ? 'hsl(142 71% 45%)' : catColor}
+                fill="hsl(var(--foreground))"
+                opacity={status === 'locked' ? 0.65 : 1}
                 fontSize="13"
                 fontWeight="600"
                 className="pointer-events-none"
               >
-                {(t?.title ?? '').length > 27 ? (t?.title ?? '').substring(0, 27) + '...' : (t?.title ?? '')}
+                {(t?.title ?? '').length > 25 ? (t?.title ?? '').substring(0, 25) + '...' : (t?.title ?? '')}
               </text>
             </g>
           );
         })}
       </svg>
+      </div>
     </div>
   );
 }
