@@ -9,6 +9,7 @@ import { AreaGraph } from './area-graph';
 interface SpecializationTreesProps {
   topics: TopicData[];
   progress: ProgressMap;
+  lockedMap?: ProgressMap;
   onTopicClick: (topic: TopicData) => void;
 }
 
@@ -18,7 +19,7 @@ const CATEGORY_ICONS: Record<string, any> = {
   Ops: TerminalSquare,
 };
 
-export function SpecializationTrees({ topics, progress, onTopicClick }: SpecializationTreesProps) {
+export function SpecializationTrees({ topics, progress, lockedMap, onTopicClick }: SpecializationTreesProps) {
   const groups = useMemo(() => {
     const next = new Map<string, TopicData[]>();
 
@@ -46,15 +47,17 @@ export function SpecializationTrees({ topics, progress, onTopicClick }: Speciali
   const [category, categoryTopics] = activeGroup;
   const activeColor = CATEGORY_COLORS[category] ?? '#06b6d4';
   const activeCompleted = categoryTopics.filter((topic) => progress?.[topic?.slug ?? '']).length;
+  const activePct = categoryTopics.length > 0 ? Math.round((activeCompleted / categoryTopics.length) * 100) : 0;
 
   return (
-    <div className="space-y-3">
-      <div className="flex gap-2 overflow-x-auto rounded-xl border border-border bg-card p-2">
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {groups.map(([groupCategory, groupTopics]) => {
           const isActive = groupCategory === activeCategory;
           const color = CATEGORY_COLORS[groupCategory] ?? '#06b6d4';
           const Icon = CATEGORY_ICONS[groupCategory] ?? GitBranch;
           const completed = groupTopics.filter((topic) => progress?.[topic?.slug ?? '']).length;
+          const pct = groupTopics.length > 0 ? (completed / groupTopics.length) * 100 : 0;
 
           return (
             <motion.button
@@ -63,24 +66,32 @@ export function SpecializationTrees({ topics, progress, onTopicClick }: Speciali
               layout
               onClick={() => setActiveCategory(groupCategory)}
               whileTap={{ scale: 0.98 }}
-              className={`flex min-w-[210px] items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors ${
-                isActive ? 'bg-background' : 'border-transparent bg-transparent hover:bg-muted/45'
+              className={`flex items-center gap-3 rounded-xl border px-4 py-3.5 text-left transition-colors ${
+                isActive ? 'bg-card' : 'border-border bg-card/50 hover:bg-card hover:border-border'
               }`}
               style={{
-                borderColor: isActive ? `${color}80` : 'transparent',
-                boxShadow: isActive ? `0 8px 26px ${color}18` : 'none',
+                borderColor: isActive ? `${color}90` : undefined,
+                boxShadow: isActive ? `0 10px 30px ${color}22` : 'none',
               }}
             >
               <span
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
-                style={{ backgroundColor: `${color}18`, color }}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
+                style={{ backgroundColor: `${color}1f`, color }}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-semibold">{groupCategory}</span>
-                <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground">
-                  {completed}/{groupTopics.length}
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="truncate text-sm font-semibold">{groupCategory}</span>
+                  <span className="font-mono text-xs text-muted-foreground shrink-0">
+                    {completed}/{groupTopics.length}
+                  </span>
+                </span>
+                <span className="mt-2 block h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                  <span
+                    className="block h-full rounded-full transition-all duration-500"
+                    style={{ width: `${pct}%`, backgroundColor: color }}
+                  />
                 </span>
               </span>
             </motion.button>
@@ -99,26 +110,32 @@ export function SpecializationTrees({ topics, progress, onTopicClick }: Speciali
           boxShadow: `0 18px 50px ${activeColor}12`,
         }}
       >
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">
           <div>
-            <h3 className="font-display text-sm font-bold">{category}</h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <h3 className="font-display text-base font-bold">Trilha {category}</h3>
+            <p className="mt-0.5 text-sm text-muted-foreground">
               {activeCompleted}/{categoryTopics.length} concluídos
             </p>
           </div>
-          <div className="h-2 w-24 overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full"
-              style={{
-                width: `${categoryTopics.length > 0 ? (activeCompleted / categoryTopics.length) * 100 : 0}%`,
-                backgroundColor: activeColor,
-              }}
-            />
+          <div className="flex items-center gap-3">
+            <div className="h-2.5 w-28 sm:w-36 overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{
+                  width: `${activePct}%`,
+                  backgroundColor: activeColor,
+                }}
+              />
+            </div>
+            <span className="font-mono text-sm font-semibold" style={{ color: activeColor }}>
+              {activePct}%
+            </span>
           </div>
         </div>
         <AreaGraph
           topics={categoryTopics}
           progress={progress}
+          lockedMap={lockedMap}
           onTopicClick={onTopicClick}
           areaId={300 + groups.findIndex(([groupCategory]) => groupCategory === category)}
         />

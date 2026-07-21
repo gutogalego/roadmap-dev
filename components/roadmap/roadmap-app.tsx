@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Rocket, GraduationCap, Target } from 'lucide-react';
 import { Header } from './header';
@@ -22,8 +22,38 @@ export function RoadmapApp() {
     setProgress(loadBrowserProgress());
   }, []);
 
+  const topicById = useMemo(() => {
+    const map = new Map<string, TopicData>();
+    (areas ?? []).forEach((a: AreaData) =>
+      (a?.topics ?? []).forEach((t: TopicData) => map.set(t?.id ?? '', t))
+    );
+    return map;
+  }, [areas]);
+
+  // Tópicos bloqueados: pelo menos um pré-requisito ainda não concluído
+  const lockedMap = useMemo(() => {
+    const locked: ProgressMap = {};
+    (areas ?? []).forEach((a: AreaData) =>
+      (a?.topics ?? []).forEach((t: TopicData) => {
+        const prereqs = (t?.dependsOn ?? [])
+          .map((d: any) => topicById.get(d?.prerequisiteId ?? ''))
+          .filter(Boolean) as TopicData[];
+        locked[t?.slug ?? ''] = prereqs.some((p: TopicData) => !progress?.[p?.slug ?? '']);
+      })
+    );
+    return locked;
+  }, [areas, topicById, progress]);
+
+  const selectedPrereqs = useMemo(() => {
+    if (!selectedTopic) return [];
+    return (selectedTopic?.dependsOn ?? [])
+      .map((d: any) => topicById.get(d?.prerequisiteId ?? ''))
+      .filter(Boolean) as TopicData[];
+  }, [selectedTopic, topicById]);
+
   const totalTopics = (areas ?? []).reduce((sum: number, a: AreaData) => sum + (a?.topics?.length ?? 0), 0);
   const completedCount = Object.values(progress ?? {}).filter(Boolean).length;
+  const pct = totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
 
   const handleTopicClick = useCallback((topic: TopicData) => {
     setSelectedTopic(topic);
@@ -51,38 +81,48 @@ export function RoadmapApp() {
       />
 
       {/* Hero */}
-      <section className="hero-gradient py-12 md:py-16">
-        <div className="max-w-[1200px] mx-auto px-4">
+      <section className="hero-gradient pt-10 pb-8 md:pt-12 md:pb-10">
+        <div className="max-w-[1280px] mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="text-center max-w-2xl mx-auto"
+            className="text-center max-w-3xl mx-auto"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
-              <Rocket className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-5">
+              <Rocket className="w-4 h-4" />
               Trilha de Aprendizado Interativa
             </div>
-            <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight mb-3">
+            <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight mb-4">
               Engenharia de Software <span className="text-primary">Roadmap</span>
             </h1>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-base text-muted-foreground leading-relaxed max-w-xl mx-auto">
               Um caminho completo dos fundamentos à especialização.
               Acompanhe seu progresso com grafos de dependência e recursos selecionados.
             </p>
 
             {/* Estatísticas */}
-            <div className="flex items-center justify-center gap-6 mt-6">
-              <div className="flex items-center gap-2">
-                <GraduationCap className="w-4 h-4 text-primary" />
-                <span className="text-sm font-medium">{totalTopics} Tópicos</span>
+            <div className="mt-7 max-w-lg mx-auto">
+              <div className="flex items-center justify-center gap-3 flex-wrap">
+                <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-card border border-border">
+                  <GraduationCap className="w-4 h-4 text-primary" />
+                  <span className="text-sm font-semibold">{totalTopics} Tópicos</span>
+                </div>
+                <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-card border border-border">
+                  <Target className="w-4 h-4 text-green-500" />
+                  <span className="text-sm font-semibold">{completedCount} Concluídos</span>
+                </div>
+                <div className="px-4 py-2 rounded-full bg-card border border-border text-sm font-mono font-semibold text-primary">
+                  {pct}% completo
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Target className="w-4 h-4 text-green-500" />
-                <span className="text-sm font-medium">{completedCount} Concluídos</span>
-              </div>
-              <div className="text-sm font-mono text-muted-foreground">
-                {totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0}% completo
+              <div className="mt-4 h-2.5 w-full rounded-full bg-muted overflow-hidden">
+                <motion.div
+                  className="h-full rounded-full bg-gradient-to-r from-primary to-green-500"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${pct}%` }}
+                  transition={{ duration: 0.7, ease: 'easeOut' }}
+                />
               </div>
             </div>
           </motion.div>
@@ -91,10 +131,10 @@ export function RoadmapApp() {
 
       {/* Áreas */}
       <main
-        className={`px-4 py-8 transition-all duration-300 ${
+        className={`px-4 py-6 md:py-8 transition-all duration-300 ${
           isSidebarOpen
-            ? 'mx-0 max-w-none xl:mr-[472px] xl:ml-6'
-            : 'mx-auto max-w-[1200px]'
+            ? 'mx-0 max-w-none xl:mr-[504px] xl:ml-6'
+            : 'mx-auto max-w-[1280px]'
         }`}
       >
         {(areas ?? []).map((area: AreaData) => (
@@ -102,6 +142,7 @@ export function RoadmapApp() {
             key={area?.id ?? ''}
             area={area}
             progress={progress}
+            lockedMap={lockedMap}
             onTopicClick={handleTopicClick}
             searchQuery={searchQuery}
           />
@@ -123,7 +164,7 @@ export function RoadmapApp() {
 
       {/* Rodapé */}
       <footer className="border-t border-border py-6">
-        <div className="max-w-[1200px] mx-auto px-4 text-center">
+        <div className="max-w-[1280px] mx-auto px-4 text-center">
           <p className="text-xs text-muted-foreground">
             Roadmap de Engenharia de Software • Acompanhe sua jornada de aprendizado
           </p>
@@ -137,6 +178,9 @@ export function RoadmapApp() {
         onClose={() => setIsModalOpen(false)}
         isCompleted={progress?.[selectedTopic?.slug ?? ''] ?? false}
         onToggleComplete={handleToggleComplete}
+        prerequisiteTopics={selectedPrereqs}
+        progress={progress}
+        onSelectTopic={handleTopicClick}
       />
     </div>
   );

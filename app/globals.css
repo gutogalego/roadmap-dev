@@ -32,6 +32,9 @@
     --input: 240 5.9% 90%;
     --ring: 192 91% 36%;
 
+    --graph-edge: 240 5% 68%;
+    --graph-edge-active: 192 91% 36%;
+
     --radius: 0.625rem;
     --radius-sm: calc(0.625rem - 4px);
     --radius-lg: calc(0.625rem + 4px);
@@ -64,30 +67,33 @@
     --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
 
-    --card: 240 10% 5.9%;
+    --card: 240 9% 7.5%;
     --card-foreground: 0 0% 98%;
 
-    --popover: 240 10% 5.9%;
+    --popover: 240 9% 7.5%;
     --popover-foreground: 0 0% 98%;
 
-    --primary: 263 70% 50%;
+    --primary: 263 70% 58%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 3.7% 15.9%;
+    --secondary: 240 4.5% 19%;
     --secondary-foreground: 0 0% 98%;
 
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
+    --muted: 240 4.5% 19%;
+    --muted-foreground: 240 6% 72%;
 
-    --accent: 240 3.7% 15.9%;
+    --accent: 240 4.5% 19%;
     --accent-foreground: 0 0% 98%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 263 70% 50%;
+    --border: 240 5% 24%;
+    --input: 240 5% 28%;
+    --ring: 263 70% 58%;
+
+    --graph-edge: 240 6% 38%;
+    --graph-edge-active: 263 70% 58%;
 
     --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.15), 0 1px 2px -1px rgb(0 0 0 / 0.15);
     --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.2), 0 2px 4px -2px rgb(0 0 0 / 0.15);
@@ -124,10 +130,15 @@
     color: hsl(var(--primary));
   }
 
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background-color: transparent; }
-  ::-webkit-scrollbar-thumb { background-color: hsl(var(--border)); border-radius: 9999px; }
-  ::-webkit-scrollbar-thumb:hover { background-color: hsl(var(--muted-foreground) / 0.5); }
+  ::-webkit-scrollbar-thumb { background-color: hsl(var(--muted-foreground) / 0.35); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background-color: hsl(var(--muted-foreground) / 0.6); }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.7);
+    outline-offset: 2px;
+  }
 }
 
 @layer utilities {

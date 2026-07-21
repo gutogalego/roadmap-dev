@@ -64,9 +64,11 @@ export function Header({ onSearch, searchQuery, completedCount, totalCount, area
 
   return (
     <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border">
-      <div className="max-w-[1200px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 shrink-0">
-          <Map className="w-5 h-5 text-primary" />
+      <div className="max-w-[1280px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center">
+            <Map className="w-5 h-5 text-primary" />
+          </div>
           <span className="font-display font-bold text-lg tracking-tight hidden sm:inline">SE Roadmap</span>
         </div>
 
@@ -78,23 +80,23 @@ export function Header({ onSearch, searchQuery, completedCount, totalCount, area
             placeholder="Buscar tópicos..."
             value={searchQuery}
             onChange={(e: any) => onSearch?.(e?.target?.value ?? '')}
-            className="w-full pl-9 pr-4 py-2 text-sm bg-muted/50 rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+            className="w-full pl-9 pr-4 py-2.5 text-sm bg-muted/50 rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all"
           />
         </div>
 
         {/* Ações desktop */}
         <div className="hidden md:flex items-center gap-3">
           {/* Barra de progresso */}
-          <div className="flex items-center gap-2">
-            <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
+          <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-muted/50 border border-border">
+            <div className="w-28 h-2.5 bg-muted rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-primary rounded-full"
+                className="h-full bg-gradient-to-r from-primary to-green-500 rounded-full"
                 initial={{ width: 0 }}
                 animate={{ width: `${pct}%` }}
                 transition={{ duration: 0.5 }}
               />
             </div>
-            <span className="text-xs text-muted-foreground font-mono">{completedCount}/{totalCount}</span>
+            <span className="text-xs text-muted-foreground font-mono font-semibold">{pct}%</span>
           </div>
 
           <button
@@ -135,10 +137,10 @@ export function Header({ onSearch, searchQuery, completedCount, totalCount, area
           >
             <div className="px-4 py-3 flex items-center gap-3 flex-wrap">
               <div className="flex items-center gap-2">
-                <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
-                  <div className="h-full bg-primary rounded-full" style={{ width: `${pct}%` }} />
+                <div className="w-24 h-2.5 bg-muted rounded-full overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-primary to-green-500 rounded-full" style={{ width: `${pct}%` }} />
                 </div>
-                <span className="text-xs text-muted-foreground font-mono">{completedCount}/{totalCount}</span>
+                <span className="text-xs text-muted-foreground font-mono font-semibold">{completedCount}/{totalCount}</span>
               </div>
               <button onClick={handleExport} className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-muted rounded-lg">
                 <Download className="w-3.5 h-3.5" /> Exportar
