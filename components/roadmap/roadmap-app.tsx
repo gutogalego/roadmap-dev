@@ -8,6 +8,7 @@ import { AreaSection } from './area-section';
 import { TopicModal } from './topic-modal';
 import { AreaData, TopicData, ProgressMap } from '@/lib/types';
 import { loadBrowserProgress, saveBrowserProgress } from '@/lib/browser-progress';
+import { filterTopics } from '@/lib/search';
 import roadmapAreas from '@/data/roadmap.json';
 
 export function RoadmapApp() {
@@ -107,14 +108,9 @@ export function RoadmapApp() {
           />
         ))}
 
-        {searchQuery && (areas ?? []).every((a: AreaData) => {
-          const safeTopics = a?.topics ?? [];
-          return safeTopics.filter((t: TopicData) =>
-            (t?.title ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (t?.category ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (t?.description ?? '').toLowerCase().includes(searchQuery.toLowerCase())
-          ).length === 0;
-        }) && (
+        {searchQuery && (areas ?? []).every(
+          (a: AreaData) => filterTopics(a?.topics ?? [], searchQuery).length === 0
+        ) && (
           <div className="text-center py-12">
             <p className="text-muted-foreground">Nenhum tópico encontrado para &quot;{searchQuery}&quot;</p>
           </div>

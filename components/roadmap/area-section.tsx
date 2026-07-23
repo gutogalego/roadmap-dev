@@ -7,6 +7,7 @@ import { AreaData, TopicData, ProgressMap } from '@/lib/types';
 import { AreaGraph } from './area-graph';
 import { TopicCard } from './topic-card';
 import { SpecializationTrees } from './specialization-trees';
+import { filterTopics } from '@/lib/search';
 
 const AREA_ICONS: Record<number, any> = {
   1: BookOpen,
@@ -32,13 +33,7 @@ export function AreaSection({ area, progress, onTopicClick, searchQuery }: AreaS
   const [viewMode, setViewMode] = useState<'graph' | 'list'>('graph');
 
   const safeTopics = area?.topics ?? [];
-  const filteredTopics = searchQuery
-    ? safeTopics.filter((t: TopicData) =>
-        (t?.title ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (t?.category ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (t?.description ?? '').toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    : safeTopics;
+  const filteredTopics = filterTopics(safeTopics, searchQuery);
 
   const completedInArea = safeTopics.filter((t: TopicData) => progress?.[t?.slug ?? ''] === true).length;
   const areaColor = AREA_COLORS[area?.id ?? 1] ?? '#06b6d4';
