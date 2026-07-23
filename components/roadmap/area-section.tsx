@@ -35,7 +35,7 @@ export function AreaSection({ area, progress, onTopicClick, searchQuery }: AreaS
   const safeTopics = area?.topics ?? [];
   const filteredTopics = filterTopics(safeTopics, searchQuery);
 
-  const completedInArea = filteredTopics.filter((t: TopicData) => progress?.[t?.slug ?? ''] === true).length;
+  const completedInArea = safeTopics.filter((t: TopicData) => progress?.[t?.slug ?? ''] === true).length;
   const areaColor = AREA_COLORS[area?.id ?? 1] ?? '#06b6d4';
   const Icon = AREA_ICONS[area?.id ?? 1] ?? Layers;
 
